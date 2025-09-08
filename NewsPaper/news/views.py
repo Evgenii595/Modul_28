@@ -1,5 +1,5 @@
 
-
+import logging
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
@@ -8,7 +8,7 @@ from django.shortcuts import render, redirect
 from .filters import PostFilter
 from .forms import PostForm
 from django.contrib.auth.models import Group
-import logging
+
 
 # Получаем логгер для views
 logger = logging.getLogger('django')
