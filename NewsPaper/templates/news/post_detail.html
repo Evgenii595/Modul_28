@@ -1,0 +1,40 @@
+{% extends 'flatpages/default.html' %}
+{% load censor %}
+{% load cache %}
+
+{% block title %}{{ post.title|censor }}{% endblock title %}
+
+{% block content %}
+<h1>{{ post.title|censor }}</h1>
+
+<p><strong>Дата публикации:</strong> {{ post.created_at|date:"d.m.Y" }}</p>
+
+{% if post.post_type == 'AR' %}
+    <p><strong>Тип:</strong> Статья</p>
+{% else %}
+    <p><strong>Тип:</strong> Новость</p>
+{% endif %}
+
+<h2>Текст статьи</h2>
+<p>{{ post.text|censor }}</p>
+
+<p>
+    <a href="{% url 'posts_list' %}">← Вернуться к списку новостей</a>
+</p>
+{% cache 180 subscription_block user.id post.id %}  <!-- Кэшируем блок подписки на 3 минуты -->
+{% if user.is_authenticated %}
+    <hr>
+    <p>Подписаться на категории поста:</p>
+    {% if not_subscribed_categories %}
+        {% for category in not_subscribed_categories %}
+            <a href="{% url 'subscribe_category' category.pk %}" style="border: 1px solid #007bff; color: #007bff; padding: 6px 12px; text-decoration: none; display: inline-block; margin-right: 8px; border-radius: 4px;">Подписаться на {{ category.name }}</a>
+        {% endfor %}
+    {% else %}
+        <span style="color: #28a745;">Вы уже подписаны на все категории этого поста.</span>
+    {% endif %}
+{% else %}
+    <hr>
+    <p><a href="{% url 'account_login' %}">Войдите</a>, чтобы подписаться на категории.</p>
+{% endif %}
+{% endcache %}
+{% endblock content %}

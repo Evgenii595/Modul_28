@@ -1,0 +1,129 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Демонстрация Celery{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Демонстрация работы Celery</h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        Celery - это библиотека для асинхронного выполнения задач в Python. 
+                        В нашем проекте она используется для:
+                    </p>
+                    <ul>
+                        <li>Отправки email-уведомлений подписчикам</li>
+                        <li>Еженедельной рассылки новостей</li>
+                        <li>Асинхронной обработки задач</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h5>Тестирование задач</h5>
+                    <p>Нажмите кнопку ниже, чтобы запустить тестовую задачу Celery:</p>
+                    
+                    <button id="runTaskBtn" class="btn btn-primary">
+                        Запустить задачу отправки уведомлений
+                    </button>
+                    
+                    <div id="result" class="mt-3" style="display: none;">
+                        <div class="alert alert-success">
+                            <h6>Результат:</h6>
+                            <div id="resultContent"></div>
+                        </div>
+                    </div>
+                    
+                    <div id="loading" class="mt-3" style="display: none;">
+                        <div class="alert alert-info">
+                            <i class="fas fa-spinner fa-spin"></i> Задача выполняется...
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5>Настроенные задачи</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Еженедельная рассылка</h6>
+                                    <p class="card-text">Отправка новостей подписчикам каждые 7 дней</p>
+                                    <small class="text-muted">Каждый понедельник в 8:00 утра</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Уведомления о новых статьях</h6>
+                                    <p class="card-text">Автоматические уведомления подписчикам</p>
+                                    <small class="text-muted">При создании новой статьи</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <strong>Информация:</strong> Для просмотра результатов проверьте логи Celery worker в терминале.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('runTaskBtn').addEventListener('click', function() {
+    const btn = this;
+    const resultDiv = document.getElementById('result');
+    const loadingDiv = document.getElementById('loading');
+    const resultContent = document.getElementById('resultContent');
+    
+    // Показываем загрузку
+    loadingDiv.style.display = 'block';
+    resultDiv.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Выполняется...';
+    
+    // Отправляем POST запрос
+    fetch('{% url "celery_demo" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        loadingDiv.style.display = 'none';
+        resultDiv.style.display = 'block';
+        
+        if (data.success) {
+            resultContent.innerHTML = `
+                <p><strong>ID задачи:</strong> ${data.task_id}</p>
+                <p><strong>Сообщение:</strong> ${data.message}</p>
+                <p><small>Проверьте логи Celery worker для детального результата</small></p>
+            `;
+        } else {
+            resultContent.innerHTML = '<p class="text-danger">Ошибка при запуске задачи</p>';
+        }
+    })
+    .catch(error => {
+        loadingDiv.style.display = 'none';
+        resultContent.innerHTML = `<p class="text-danger">Ошибка: ${error.message}</p>`;
+        resultDiv.style.display = 'block';
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Запустить задачу отправки уведомлений';
+    });
+});
+</script>
+
+<!-- CSRF токен для AJAX запросов -->
+{% csrf_token %}
+{% endblock %}

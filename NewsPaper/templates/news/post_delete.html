@@ -1,0 +1,21 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Удаление {{ object.get_post_type_display|lower }}{% endblock title %}
+
+{% block content %}
+<h1>Подтверждение удаления</h1>
+
+<p>Вы действительно хотите удалить {{ object.get_post_type_display|lower }}:</p>
+<p><strong>"{{ object.title }}"</strong></p>
+
+<p><strong>Автор:</strong> {{ object.author.user.username }}</p>
+<p><strong>Дата создания:</strong> {{ object.created_at|date:"d.m.Y H:i" }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    <p>
+        <button type="submit">Да, удалить</button>
+        <a href="{% url 'post_detail' object.pk %}">Отмена</a>
+    </p>
+</form>
+{% endblock content %}

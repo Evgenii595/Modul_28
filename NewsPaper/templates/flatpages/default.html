@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+{% load static %}
+{% load cache %}
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{% block title %}NewsPortal{% endblock title %}</title>
+    </head>
+    <body>
+        <!-- Простая навигация -->
+        {% cache 300 navigation %}  <!-- Кэшируем навигацию на 5 минут -->
+        <nav>
+            <ul>
+                <li><a href="{% url 'home' %}">Главная</a></li>
+                <li><a href="{% url 'posts_list' %}">Новости</a></li>
+                <li><a href="{% url 'post_search' %}">Поиск</a></li>
+                <li><a href="{% url 'admin:index' %}">Админка</a></li>
+            </ul>
+        </nav>
+        {% endcache %}
+        
+        <!-- Основной контент -->
+        <main>
+            {% block content %}
+            <h1>Добро пожаловать в NewsPortal</h1>
+            <p>Ваш источник последних новостей</p>
+            {% endblock content %}
+        </main>
+    </body>
+</html>

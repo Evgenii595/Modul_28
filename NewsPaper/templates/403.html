@@ -1,0 +1,49 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Доступ запрещен{% endblock title %}
+
+{% block content %}
+<h1>Доступ запрещен</h1>
+
+<p>У вас нет прав для выполнения этого действия.</p>
+
+<p>
+    <a href="{% url 'posts_list' %}">← Вернуться к новостям</a>
+</p>
+
+{% if user.is_authenticated %}
+    <p>
+        <small>
+            Ваши группы: 
+            {% for group in user.groups.all %}
+                <span style="background: #e9ecef; padding: 2px 6px; border-radius: 3px; margin-right: 5px;">
+                    {{ group.name }}
+                </span>
+            {% empty %}
+                <em>Нет групп</em>
+            {% endfor %}
+        </small>
+    </p>
+{% endif %}
+{% endblock content %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,51 @@
+{% extends 'flatpages/default.html' %}
+
+{% block title %}Отправка письма{% endblock title %}
+
+{% block content %}
+<h1>Отправка письма</h1>
+
+{% if success %}
+<p style="color: green;">Письмо отправлено на {{ to }}.</p>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    <p>
+        <label>Email получателя</label><br>
+        <input type="email" name="to" required>
+    </p>
+    <p>
+        <label>Тема</label><br>
+        <input type="text" name="subject">
+    </p>
+    <p>
+        <label>Сообщение</label><br>
+        <textarea name="message" rows="6"></textarea>
+    </p>
+    <p>
+        <button type="submit">Отправить</button>
+    </p>
+</form>
+
+<p><a href="{% url 'posts_list' %}">← К списку новостей</a></p>
+{% endblock content %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
